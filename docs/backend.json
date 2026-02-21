@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -26,6 +27,14 @@
         "themePreference": {
           "type": "string",
           "description": "The user's preferred theme for the application UI (e.g., 'light', 'dark')."
+        },
+        "aiProvider": {
+          "type": "string",
+          "description": "The user's selected AI provider (e.g., 'gemini', 'gpt', 'grok', 'deepseek')."
+        },
+        "aiApiKey": {
+          "type": "string",
+          "description": "The encrypted or sensitive API key for the selected AI provider."
         }
       },
       "required": [
