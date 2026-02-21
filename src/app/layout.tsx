@@ -1,4 +1,7 @@
-import type {Metadata} from 'next';
+
+"use client";
+
+import { usePathname } from 'next/navigation';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { LanguageProvider } from "@/components/language-context";
@@ -6,16 +9,14 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 
-export const metadata: Metadata = {
-  title: 'VerVista - Goal & Task Visualizer',
-  description: 'Track your growth and motivation with VerVista dashboard.',
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const isAuthPage = pathname === '/login';
+
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
@@ -26,12 +27,18 @@ export default function RootLayout({
       <body className="font-body antialiased bg-background text-foreground" suppressHydrationWarning>
         <FirebaseClientProvider>
           <LanguageProvider>
-            <SidebarProvider>
-              <AppSidebar />
-              <SidebarInset>
+            {isAuthPage ? (
+              <main className="min-h-screen">
                 {children}
-              </SidebarInset>
-            </SidebarProvider>
+              </main>
+            ) : (
+              <SidebarProvider>
+                <AppSidebar />
+                <SidebarInset>
+                  {children}
+                </SidebarInset>
+              </SidebarProvider>
+            )}
           </LanguageProvider>
         </FirebaseClientProvider>
         <Toaster />
