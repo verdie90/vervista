@@ -1,4 +1,3 @@
-
 'use client';
 
 import { 
@@ -7,7 +6,9 @@ import {
   createUserWithEmailAndPassword, 
   signOut as firebaseSignOut,
   updateProfile,
-  User
+  User,
+  GoogleAuthProvider,
+  signInWithPopup
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, Firestore } from 'firebase/firestore';
 
@@ -44,6 +45,16 @@ export async function signUp(auth: Auth, db: Firestore, email: string, pass: str
  */
 export async function signIn(auth: Auth, db: Firestore, email: string, pass: string) {
   const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+  await syncUserProfile(db, userCredential.user);
+  return userCredential.user;
+}
+
+/**
+ * Signs in with Google and ensures their profile exists.
+ */
+export async function signInWithGoogle(auth: Auth, db: Firestore) {
+  const provider = new GoogleAuthProvider();
+  const userCredential = await signInWithPopup(auth, provider);
   await syncUserProfile(db, userCredential.user);
   return userCredential.user;
 }
