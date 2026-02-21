@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile and preferences within the VerVista application. This entity stores non-authentication related user data linked to an external authentication system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity, corresponding to the external authentication system's user ID."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "The user's preferred language for the application UI (e.g., 'en' for English, 'id' for Indonesian)."
+        },
+        "themePreference": {
+          "type": "string",
+          "description": "The user's preferred theme for the application UI (e.g., 'light', 'dark')."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "displayName",
+        "preferredLanguage",
+        "themePreference"
+      ]
+    },
+    "Goal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Goal",
+      "type": "object",
+      "description": "Represents a user-defined goal that can be tracked and visualized in the VerVista application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Goal entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity this goal belongs to. (Relationship: UserProfile 1:N Goal)"
+        },
+        "title": {
+          "type": "string",
+          "description": "A concise title for the goal."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the goal."
+        },
+        "targetDate": {
+          "type": "string",
+          "description": "The date by which the user aims to achieve this goal.",
+          "format": "date-time"
+        },
+        "creationDate": {
+          "type": "string",
+          "description": "The date and time when the goal was created.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the goal (e.g., 'active', 'completed', 'archived')."
+        },
+        "progressPercentage": {
+          "type": "number",
+          "description": "The current progress of the goal as a percentage (0-100)."
+        },
+        "category": {
+          "type": "string",
+          "description": "A category or tag for the goal (e.g., 'Fitness', 'Career', 'Personal Growth')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "description",
+        "targetDate",
+        "creationDate",
+        "status",
+        "progressPercentage"
+      ]
+    },
+    "Task": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Task",
+      "type": "object",
+      "description": "Represents a daily task managed by the user, potentially linked to a larger goal, with status updates.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Task entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity this task belongs to. (Relationship: UserProfile 1:N Task)"
+        },
+        "goalId": {
+          "type": "string",
+          "description": "Optional reference to the Goal entity this task contributes to. (Relationship: Goal 1:N Task)"
+        },
+        "title": {
+          "type": "string",
+          "description": "A concise title for the task."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the task."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The date by which the task is due.",
+          "format": "date-time"
+        },
+        "completionDate": {
+          "type": "string",
+          "description": "The date and time when the task was completed. Null if not completed.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the task (e.g., 'pending', 'in-progress', 'completed', 'overdue')."
+        },
+        "priority": {
+          "type": "string",
+          "description": "The priority level of the task (e.g., 'low', 'medium', 'high')."
+        },
+        "isDailyTask": {
+          "type": "boolean",
+          "description": "Indicates if this task is part of the user's daily task list."
+        },
+        "creationDate": {
+          "type": "string",
+          "description": "The date and time when the task was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "status",
+        "isDailyTask",
+        "creationDate",
+        "dueDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profiles. Each document's ID is the authenticated user's UID. Access is restricted to the owning user. The 'id' field in the document must match the '{userId}' path parameter and 'request.auth.uid'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/goals/{goalId}",
+        "definition": {
+          "entityName": "Goal",
+          "schema": {
+            "$ref": "#/backend/entities/Goal"
+          },
+          "description": "Stores user-specific goals. This subcollection is privately owned by the user. Includes denormalized 'userId' field for authorization independence, which must match the '{userId}' path parameter and 'request.auth.uid'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this goal, matching their Firebase Authentication UID."
+            },
+            {
+              "name": "goalId",
+              "description": "The unique identifier for a specific goal."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/tasks/{taskId}",
+        "definition": {
+          "entityName": "Task",
+          "schema": {
+            "$ref": "#/backend/entities/Task"
+          },
+          "description": "Stores user-specific tasks. This subcollection is privately owned by the user. Includes denormalized 'userId' field for authorization independence, which must match the '{userId}' path parameter and 'request.auth.uid'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this task, matching their Firebase Authentication UID."
+            },
+            {
+              "name": "taskId",
+              "description": "The unique identifier for a specific task."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for VerVista is designed with a strong emphasis on Authorization Independence, Structural Segregation, and Path-Based Ownership to ensure security, scalability, and ease of debugging. All user-specific data is strictly nested under a top-level `/users/{userId}` collection. This pattern ensures that a user's `UserProfile`, `Goals`, and `Tasks` are inherently tied to their authenticated `uid`, simplifying security rules significantly.\n\n**Authorization Independence:** This is achieved by embedding the owner's `userId` directly into the path for `Goals` (`/users/{userId}/goals/{goalId}`) and `Tasks` (`/users/{userId}/tasks/{taskId}`). For `UserProfile`, the document ID itself is the `userId`. This denormalization means that security rules will never need to perform a `get()` operation to a parent document to determine access rights. Instead, rules can directly compare `request.auth.uid` with the `{userId}` wildcard in the path, and enforce that the `userId` field within the document matches the path's `{userId}`.\n\n**QAPs (Secure List Operations):** The structural segregation enables Query as Policy (QAP) compliance. Because all documents within a user's subcollections (e.g., `/users/{userId}/goals` or `/users/{userId}/tasks`) intrinsically belong to that user, `list` operations become naturally secure. A user can only `list` documents within their own `/users/{request.auth.uid}/goals` or `/users/{request.auth.uid}/tasks` paths. Firestore security rules can simply `allow list: if request.auth.uid == userId;` without requiring additional query filters, making rules simple, robust, and performant."
+  }
+}

@@ -1,0 +1,92 @@
+/**
+ * VerVista Firestore Security Rules
+ *
+ * CORE PHILOSOPHY:
+ * This ruleset implements a strict User-Ownership model. In this "Prototyping Mode" configuration, 
+ * the focus is on rigorous authorization (who can access what) while maintaining flexibility 
+ * on the data schema to allow for rapid application development.
+ *
+ * DATA STRUCTURE:
+ * The database is organized hierarchically under a root `/users/{userId}` path. 
+ * - /users/{userId}: The primary profile for a user.
+ * - /users/{userId}/goals/{goalId}: Personal goals belonging to a specific user.
+ * - /users/{userId}/tasks/{taskId}: Tasks linked to a specific user and optionally to a goal.
+ *
+ * KEY SECURITY DECISIONS:
+ * 1. Path-Based Authorization: Access to any document is determined by the {userId} wildcard 
+ *    in the path, which must match the authenticated user's UID (request.auth.uid).
+ * 2. Authorization Independence: Critical relational fields (like userId) are denormalized 
+ *    onto documents. This allows rules to verify ownership without performing expensive 
+ *    get() calls to parent documents.
+ * 3. Immutability of Ownership: Once a document is created, the fields linking it to a user 
+ *    (id or userId) are made immutable to prevent data hijacking.
+ * 4. Structural Segregation: All user data is kept within the user's own tree, ensuring 
+ *    that "list" operations are inherently secure and scoped only to that user's data.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Combines ownership check with a check for document existence. Used for updates and deletes. */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for the UserProfile entity. The document ID is the User UID.
+     * @path /users/{userId}
+     * @allow (create) if the user is authenticated and the doc ID matches their UID.
+     * @deny (get) if the user is not signed in or is trying to access another user's profile.
+     * @principle Enforces path-based ownership and validates internal ID consistency.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for the Goal entity. Nested under the owning user.
+       * @path /users/{userId}/goals/{goalId}
+       * @allow (list) if the user is the owner of the parent path.
+       * @deny (update) if the user attempts to change the 'userId' field of the goal.
+       * @principle Authorization Independence via denormalized userId field.
+       */
+      match /goals/{goalId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Rules for the Task entity. Nested under the owning user.
+       * @path /users/{userId}/tasks/{taskId}
+       * @allow (get) if the authenticated user's UID matches the {userId} in the path.
+       * @deny (create) if the userId field in the task data does not match the path.
+       * @principle Validates relational integrity between the path and the document content.
+       */
+      match /tasks/{taskId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}
