@@ -41,7 +41,15 @@ const translations: Record<Language, Record<string, string>> = {
     backToLogin: "Back to Login",
     resetEmailSent: "Password reset email sent! Check your inbox.",
     resetEmailError: "Failed to send reset email. Please check the address.",
-    enterEmailReset: "Enter your email address and we'll send you a link to reset your password."
+    enterEmailReset: "Enter your email address and we'll send you a link to reset your password.",
+    profileSettings: "Profile Settings",
+    profileSettingsDesc: "Update your personal information and manage account security.",
+    displayName: "Full Name",
+    emailAddress: "Email Address",
+    updateProfile: "Update Profile",
+    profileUpdated: "Profile updated successfully",
+    sendResetEmail: "Send Reset Email",
+    resetPasswordDesc: "We will send a password reset link to your registered email address."
   },
   id: {
     dashboard: "Dasbor",
@@ -72,7 +80,15 @@ const translations: Record<Language, Record<string, string>> = {
     backToLogin: "Kembali ke Login",
     resetEmailSent: "Email atur ulang sandi telah dikirim! Periksa kotak masuk Anda.",
     resetEmailError: "Gagal mengirim email atur ulang. Silakan periksa alamat email Anda.",
-    enterEmailReset: "Masukkan alamat email Anda dan kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda."
+    enterEmailReset: "Masukkan alamat email Anda dan kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.",
+    profileSettings: "Pengaturan Profil",
+    profileSettingsDesc: "Perbarui informasi pribadi Anda dan kelola keamanan akun.",
+    displayName: "Nama Lengkap",
+    emailAddress: "Alamat Email",
+    updateProfile: "Perbarui Profil",
+    profileUpdated: "Profil berhasil diperbarui",
+    sendResetEmail: "Kirim Email Reset",
+    resetPasswordDesc: "Kami akan mengirimkan tautan atur ulang kata sandi ke alamat email terdaftar Anda."
   },
 };
 

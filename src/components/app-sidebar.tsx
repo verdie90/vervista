@@ -12,7 +12,7 @@ import {
   ChevronRight,
   Cpu,
   LogOut,
-  User,
+  User as UserIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/collapsible";
 import { useLanguage } from "@/components/language-context";
 import { AiSettingsDialog } from "@/components/ai-settings-dialog";
+import { ProfileSettingsDialog } from "@/components/profile-settings-dialog";
 import { useAuth, useUser } from "@/firebase";
 import { signOut } from "@/firebase/auth-service";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -47,6 +48,7 @@ export function AppSidebar() {
   const auth = useAuth();
   const { user } = useUser();
   const [isAiSettingsOpen, setIsAiSettingsOpen] = React.useState(false);
+  const [isProfileSettingsOpen, setIsProfileSettingsOpen] = React.useState(false);
 
   const handleLogout = async () => {
     try {
@@ -168,6 +170,12 @@ export function AppSidebar() {
                 <CollapsibleContent>
                   <SidebarMenuSub>
                     <SidebarMenuSubItem>
+                      <SidebarMenuSubButton onClick={() => setIsProfileSettingsOpen(true)}>
+                        <UserIcon className="h-4 w-4" />
+                        <span>{t('profileSettings')}</span>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                    <SidebarMenuSubItem>
                       <SidebarMenuSubButton onClick={() => setIsAiSettingsOpen(true)}>
                         <Cpu className="h-4 w-4" />
                         <span>{t('aiPlatform')}</span>
@@ -194,6 +202,10 @@ export function AppSidebar() {
       <AiSettingsDialog 
         open={isAiSettingsOpen} 
         onOpenChange={setIsAiSettingsOpen} 
+      />
+      <ProfileSettingsDialog
+        open={isProfileSettingsOpen}
+        onOpenChange={setIsProfileSettingsOpen}
       />
     </>
   );
