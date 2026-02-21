@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/language-context";
 import { GoalWidget } from "@/components/goal-widget";
 import { ProgressReport } from "@/components/progress-report";
@@ -12,21 +14,22 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { collection, query, orderBy } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Loader2 } from "lucide-react";
 
 export default function Home() {
+  const router = useRouter();
   const { t } = useLanguage();
-  const { user, isUserLoading, auth } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
-  // Auto sign-in if not authenticated
+  // Redirect to login if not authenticated
   useEffect(() => {
-    if (!isUserLoading && !user && auth) {
-      initiateAnonymousSignIn(auth);
+    if (!isUserLoading && !user) {
+      router.push("/login");
     }
-  }, [user, isUserLoading, auth]);
+  }, [user, isUserLoading, router]);
 
   const goalsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -37,6 +40,14 @@ export default function Home() {
   }, [firestore, user]);
 
   const { data: goals, isLoading: isGoalsLoading } = useCollection(goalsQuery);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -72,7 +83,7 @@ export default function Home() {
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-bold font-headline tracking-tight text-foreground md:hidden">{t('dashboard')}</h1>
           <p className="text-muted-foreground">
-            {user ? `Hello! Keep up the great work! You're making steady progress.` : `Welcome to VerVista!`}
+            {user ? `Hello, ${user.displayName || 'Friend'}! Keep up the great work!` : `Welcome back!`}
           </p>
         </div>
 

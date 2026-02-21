@@ -11,8 +11,10 @@ import {
   Leaf,
   ChevronRight,
   Cpu,
+  LogOut,
+  User,
 } from "lucide-react";
-
+import { useRouter } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -35,16 +37,31 @@ import {
 } from "@/components/ui/collapsible";
 import { useLanguage } from "@/components/language-context";
 import { AiSettingsDialog } from "@/components/ai-settings-dialog";
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "@/firebase/auth-service";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function AppSidebar() {
   const { t } = useLanguage();
+  const router = useRouter();
+  const auth = useAuth();
+  const { user } = useUser();
   const [isAiSettingsOpen, setIsAiSettingsOpen] = React.useState(false);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push("/login");
+    } catch (error) {
+      console.error("Logout failed", error);
+    }
+  };
 
   const menuItems = [
     {
       title: t('dashboard'),
       icon: LayoutDashboard,
-      url: "#",
+      url: "/",
       isActive: true,
     },
     {
@@ -86,6 +103,21 @@ export function AppSidebar() {
           </div>
         </SidebarHeader>
         <SidebarContent>
+          {user && (
+            <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+              <div className="flex items-center gap-3 px-2 py-2 mb-2">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={user.photoURL || `https://picsum.photos/seed/${user.uid}/100`} />
+                  <AvatarFallback>{user.displayName?.charAt(0) || 'U'}</AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col overflow-hidden">
+                  <span className="text-sm font-medium truncate">{user.displayName || 'User'}</span>
+                  <span className="text-xs text-muted-foreground truncate">{user.email}</span>
+                </div>
+              </div>
+            </SidebarGroup>
+          )}
+
           <SidebarGroup>
             <SidebarGroupLabel>{t('summary')}</SidebarGroupLabel>
             <SidebarGroupContent>
@@ -145,6 +177,17 @@ export function AppSidebar() {
                 </CollapsibleContent>
               </SidebarMenuItem>
             </Collapsible>
+            
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                onClick={handleLogout} 
+                tooltip="Logout"
+                className="text-destructive hover:text-destructive hover:bg-destructive/10"
+              >
+                <LogOut />
+                <span>Logout</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
