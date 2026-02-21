@@ -28,7 +28,13 @@ const translations: Record<Language, Record<string, string>> = {
     noTasks: "No tasks for today!",
     growth: "Growth",
     focus: "Focus",
-    status: "Status"
+    status: "Status",
+    aiPlatform: "AI Platform",
+    selectAi: "Select AI Provider",
+    apiKey: "API Key",
+    save: "Save Changes",
+    aiSettingsDesc: "Configure your AI provider and API key for smart features.",
+    success: "Settings saved successfully"
   },
   id: {
     dashboard: "Dasbor",
@@ -46,7 +52,13 @@ const translations: Record<Language, Record<string, string>> = {
     noTasks: "Tidak ada tugas hari ini!",
     growth: "Pertumbuhan",
     focus: "Fokus",
-    status: "Status"
+    status: "Status",
+    aiPlatform: "Platform AI",
+    selectAi: "Pilih Penyedia AI",
+    apiKey: "Kunci API",
+    save: "Simpan Perubahan",
+    aiSettingsDesc: "Konfigurasikan penyedia AI dan kunci API untuk fitur pintar.",
+    success: "Pengaturan berhasil disimpan"
   },
 };
 
