@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useEffect } from "react";
 import { useLanguage } from "@/components/language-context";
 import { GoalWidget } from "@/components/goal-widget";
 import { ProgressReport } from "@/components/progress-report";
@@ -11,15 +11,32 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-
-const mockGoals = [
-  { id: "1", title: "Complete Flutter Course", progress: 75, icon: "growth" as const },
-  { id: "2", title: "Read 12 Books", progress: 40, icon: "focus" as const },
-  { id: "3", title: "Save $5000", progress: 90, icon: "trend" as const },
-];
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { collection, query, orderBy } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
   const { t } = useLanguage();
+  const { user, isUserLoading, auth } = useUser();
+  const firestore = useFirestore();
+
+  // Auto sign-in if not authenticated
+  useEffect(() => {
+    if (!isUserLoading && !user && auth) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [user, isUserLoading, auth]);
+
+  const goalsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+      collection(firestore, "users", user.uid, "goals"),
+      orderBy("creationDate", "desc")
+    );
+  }, [firestore, user]);
+
+  const { data: goals, isLoading: isGoalsLoading } = useCollection(goalsQuery);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -42,8 +59,8 @@ export default function Home() {
             <ThemeToggle />
             <Separator orientation="vertical" className="h-6 mx-1" />
             <Avatar className="h-9 w-9 border-2 border-primary/20">
-              <AvatarImage src="https://picsum.photos/seed/user/100" />
-              <AvatarFallback>JD</AvatarFallback>
+              <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid || '1'}/100`} />
+              <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
             </Avatar>
           </div>
         </div>
@@ -54,7 +71,9 @@ export default function Home() {
         {/* Welcome Section */}
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-bold font-headline tracking-tight text-foreground md:hidden">{t('dashboard')}</h1>
-          <p className="text-muted-foreground">Keep up the great work! You're making steady progress.</p>
+          <p className="text-muted-foreground">
+            {user ? `Hello! Keep up the great work! You're making steady progress.` : `Welcome to VerVista!`}
+          </p>
         </div>
 
         {/* Goal Visualization */}
@@ -63,9 +82,23 @@ export default function Home() {
             <h2 className="text-xl font-semibold font-headline">{t('goals')}</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {mockGoals.map(goal => (
-              <GoalWidget key={goal.id} goal={goal} />
-            ))}
+            {isGoalsLoading ? (
+              [1, 2, 3].map(i => <Skeleton key={i} className="h-[140px] w-full rounded-xl" />)
+            ) : goals && goals.length > 0 ? (
+              goals.map(goal => (
+                <GoalWidget key={goal.id} goal={{
+                  id: goal.id,
+                  title: goal.title,
+                  progress: goal.progressPercentage,
+                  icon: (goal.category?.toLowerCase() === 'fitness' ? 'growth' : 
+                         goal.category?.toLowerCase() === 'career' ? 'focus' : 'trend') as any
+                }} />
+              ))
+            ) : (
+              <p className="text-muted-foreground italic col-span-full py-4 text-center border-2 border-dashed rounded-xl">
+                No goals yet. Add one to start tracking!
+              </p>
+            )}
           </div>
         </section>
 
