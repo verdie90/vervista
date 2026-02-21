@@ -1,3 +1,4 @@
+
 'use client';
 
 import { 
@@ -8,7 +9,8 @@ import {
   updateProfile,
   User,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithPopup,
+  sendPasswordResetEmail
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, Firestore } from 'firebase/firestore';
 
@@ -57,6 +59,13 @@ export async function signInWithGoogle(auth: Auth, db: Firestore) {
   const userCredential = await signInWithPopup(auth, provider);
   await syncUserProfile(db, userCredential.user);
   return userCredential.user;
+}
+
+/**
+ * Sends a password reset email.
+ */
+export async function sendPasswordReset(auth: Auth, email: string) {
+  return sendPasswordResetEmail(auth, email);
 }
 
 /**

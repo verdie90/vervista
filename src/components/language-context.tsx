@@ -34,7 +34,14 @@ const translations: Record<Language, Record<string, string>> = {
     apiKey: "API Key",
     save: "Save Changes",
     aiSettingsDesc: "Configure your AI provider and API key for smart features.",
-    success: "Settings saved successfully"
+    success: "Settings saved successfully",
+    forgotPassword: "Forgot Password?",
+    resetPassword: "Reset Password",
+    sendResetLink: "Send Reset Link",
+    backToLogin: "Back to Login",
+    resetEmailSent: "Password reset email sent! Check your inbox.",
+    resetEmailError: "Failed to send reset email. Please check the address.",
+    enterEmailReset: "Enter your email address and we'll send you a link to reset your password."
   },
   id: {
     dashboard: "Dasbor",
@@ -58,7 +65,14 @@ const translations: Record<Language, Record<string, string>> = {
     apiKey: "Kunci API",
     save: "Simpan Perubahan",
     aiSettingsDesc: "Konfigurasikan penyedia AI dan kunci API untuk fitur pintar.",
-    success: "Pengaturan berhasil disimpan"
+    success: "Pengaturan berhasil disimpan",
+    forgotPassword: "Lupa Kata Sandi?",
+    resetPassword: "Atur Ulang Kata Sandi",
+    sendResetLink: "Kirim Tautan Atur Ulang",
+    backToLogin: "Kembali ke Login",
+    resetEmailSent: "Email atur ulang sandi telah dikirim! Periksa kotak masuk Anda.",
+    resetEmailError: "Gagal mengirim email atur ulang. Silakan periksa alamat email Anda.",
+    enterEmailReset: "Masukkan alamat email Anda dan kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda."
   },
 };
 

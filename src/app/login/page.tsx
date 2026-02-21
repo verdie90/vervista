@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, useFirestore, useUser } from "@/firebase";
-import { signIn, signUp, signInWithGoogle } from "@/firebase/auth-service";
+import { signIn, signUp, signInWithGoogle, sendPasswordReset } from "@/firebase/auth-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,18 +13,32 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { useLanguage } from "@/components/language-context";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const auth = useAuth();
   const db = useFirestore();
   const { user, isUserLoading } = useUser();
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isResetLoading, setIsResetLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
+  const [isResetOpen, setIsResetOpen] = useState(false);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -89,6 +104,30 @@ export default function LoginPage() {
     }
   };
 
+  const handlePasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetEmail) return;
+
+    setIsResetLoading(true);
+    try {
+      await sendPasswordReset(auth, resetEmail);
+      toast({ 
+        title: t('success'), 
+        description: t('resetEmailSent') 
+      });
+      setIsResetOpen(false);
+      setResetEmail("");
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: t('resetEmailError'),
+      });
+    } finally {
+      setIsResetLoading(false);
+    }
+  };
+
   if (isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
@@ -134,7 +173,45 @@ export default function LoginPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password">Password</Label>
+                      <Dialog open={isResetOpen} onOpenChange={setIsResetOpen}>
+                        <DialogTrigger asChild>
+                          <Button variant="link" className="px-0 font-normal h-auto text-xs" type="button">
+                            {t('forgotPassword')}
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                          <DialogHeader>
+                            <DialogTitle>{t('resetPassword')}</DialogTitle>
+                            <DialogDescription>
+                              {t('enterEmailReset')}
+                            </DialogDescription>
+                          </DialogHeader>
+                          <form onSubmit={handlePasswordReset}>
+                            <div className="grid gap-4 py-4">
+                              <div className="grid gap-2">
+                                <Label htmlFor="reset-email">Email</Label>
+                                <Input
+                                  id="reset-email"
+                                  type="email"
+                                  placeholder="name@example.com"
+                                  required
+                                  value={resetEmail}
+                                  onChange={(e) => setResetEmail(e.target.value)}
+                                />
+                              </div>
+                            </div>
+                            <DialogFooter>
+                              <Button type="submit" className="w-full" disabled={isResetLoading}>
+                                {isResetLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                {t('sendResetLink')}
+                              </Button>
+                            </DialogFooter>
+                          </form>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
                     <Input 
                       id="password" 
                       type="password" 
