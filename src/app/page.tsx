@@ -1,7 +1,7 @@
 
 "use client";
 
-import { LanguageProvider, useLanguage } from "@/components/language-context";
+import { useLanguage } from "@/components/language-context";
 import { GoalWidget } from "@/components/goal-widget";
 import { ProgressReport } from "@/components/progress-report";
 import { TaskList } from "@/components/task-list";
@@ -10,6 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 const mockGoals = [
   { id: "1", title: "Complete Flutter Course", progress: 75, icon: "growth" as const },
@@ -17,19 +18,24 @@ const mockGoals = [
   { id: "3", title: "Save $5000", progress: 90, icon: "trend" as const },
 ];
 
-function DashboardContent() {
+export default function Home() {
   const { t } = useLanguage();
 
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between px-4 md:px-8">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold">V</span>
+        <div className="container flex h-16 items-center justify-between px-4">
+          <div className="flex items-center gap-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="h-6 hidden md:block" />
+            <div className="flex items-center gap-2 md:hidden">
+              <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
+                <span className="text-primary-foreground font-bold">V</span>
+              </div>
+              <span className="text-xl font-bold font-headline tracking-tight text-primary">VerVista</span>
             </div>
-            <span className="text-xl font-bold font-headline tracking-tight text-primary">VerVista</span>
+            <h1 className="text-lg font-semibold font-headline hidden md:block text-foreground">{t('dashboard')}</h1>
           </div>
           <div className="flex items-center gap-2">
             <LanguageToggle />
@@ -47,7 +53,7 @@ function DashboardContent() {
       <main className="flex-1 container px-4 md:px-8 py-6 md:py-10 mx-auto max-w-7xl space-y-8">
         {/* Welcome Section */}
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-bold font-headline tracking-tight text-foreground">{t('dashboard')}</h1>
+          <h1 className="text-3xl font-bold font-headline tracking-tight text-foreground md:hidden">{t('dashboard')}</h1>
           <p className="text-muted-foreground">Keep up the great work! You're making steady progress.</p>
         </div>
 
@@ -76,13 +82,5 @@ function DashboardContent() {
       {/* Floating Action Button */}
       <QuickAdd />
     </div>
-  );
-}
-
-export default function Home() {
-  return (
-    <LanguageProvider>
-      <DashboardContent />
-    </LanguageProvider>
   );
 }
