@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "goal-1",
+      "description": "Growth and motivation",
+      "imageUrl": "https://picsum.photos/seed/123/400/250",
+      "imageHint": "nature growth"
+    },
+    {
+      "id": "goal-2",
+      "description": "Productivity and focus",
+      "imageUrl": "https://picsum.photos/seed/456/400/250",
+      "imageHint": "office focus"
+    }
+  ]
+}
